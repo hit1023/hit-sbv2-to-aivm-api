@@ -16,6 +16,7 @@ jieba
 librosa==0.9.2
 pyworld-prebuilt
 pyloudnorm
+soxr
 
 # 機械学習
 transformers
