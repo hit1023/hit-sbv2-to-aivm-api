@@ -10,6 +10,14 @@ RUN pip install --no-cache-dir -r /requirements-converter.txt
 
 RUN git clone --depth 1 https://github.com/litagin02/Style-Bert-VITS2.git /workspace
 
+# BERT モデルをビルド時にダウンロード
+RUN pip install --no-cache-dir huggingface_hub && \
+    python -c "\
+from huggingface_hub import snapshot_download; \
+snapshot_download('ku-nlp/deberta-v2-large-japanese-char-wwm', \
+    local_dir='/workspace/bert/deberta-v2-large-japanese-char-wwm', \
+    ignore_patterns=['*.msgpack','flax_model*','tf_model*'])"
+
 RUN pip install --no-cache-dir fastapi "uvicorn[standard]" aivmlib==1.2.2 pillow
 
 RUN mkdir -p /app /output
