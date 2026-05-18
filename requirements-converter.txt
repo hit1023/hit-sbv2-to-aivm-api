@@ -19,7 +19,7 @@ pyloudnorm
 soxr
 
 # 機械学習
-transformers
+transformers==4.46.3
 numpy<2
 
 # ONNX 変換
