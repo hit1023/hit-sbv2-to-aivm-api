@@ -20,6 +20,7 @@ soxr
 
 # 機械学習
 transformers==4.46.3
+accelerate>=0.26.0
 numpy<2
 
 # ONNX 変換
