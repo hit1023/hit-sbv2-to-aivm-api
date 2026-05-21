@@ -37,3 +37,4 @@ protobuf==4.25
 psutil
 loguru
 rich
+python-multipart
