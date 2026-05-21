@@ -10,7 +10,7 @@ from collections import defaultdict
 from io import BytesIO
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from PIL import Image
@@ -239,6 +239,41 @@ async def convert(req: ConvertRequest, request: Request):
 
     size_mb = round(output_path.stat().st_size / (1024 * 1024), 1)
     return {"filename": output_name, "download_url": f"/api/download/{output_name}", "size_mb": size_mb}
+
+
+@app.post("/api/transcribe")
+async def transcribe(
+    request: Request,
+    file: UploadFile = File(...),
+    model: str = "large-v3",
+    language: str = "ja",
+):
+    verify_api_key(request)
+
+    from faster_whisper import WhisperModel
+
+    allowed_models = {"tiny", "base", "small", "medium", "large-v2", "large-v3"}
+    if model not in allowed_models:
+        raise HTTPException(400, f"モデルは {allowed_models} のいずれかを指定してください")
+
+    audio_bytes = await file.read()
+    with tempfile.NamedTemporaryFile(suffix=Path(file.filename or "audio.wav").suffix, delete=False) as tmp:
+        tmp.write(audio_bytes)
+        tmp_path = tmp.name
+
+    try:
+        whisper = WhisperModel(model, device="cuda", compute_type="float16")
+        segments, info = whisper.transcribe(
+            tmp_path,
+            language=language or None,
+            beam_size=5,
+        )
+        text = "".join(seg.text for seg in segments).strip()
+        detected_lang = info.language
+    finally:
+        Path(tmp_path).unlink(missing_ok=True)
+
+    return {"text": text, "language": detected_lang, "model": model}
 
 
 @app.get("/api/download/{filename}")

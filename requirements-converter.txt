@@ -29,6 +29,9 @@ onnxruntime-gpu
 onnxconverter-common
 onnxsim-prebuilt
 
+# 文字起こし
+faster-whisper
+
 # ユーティリティ
 protobuf==4.25
 psutil
