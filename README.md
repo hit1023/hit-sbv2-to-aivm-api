@@ -1,4 +1,4 @@
-# mm-sbv2-to-aivm-api
+# hit-sbv2-to-aivm-api
 
 Style-Bert-VITS2 (SBV2) の学習済みモデルを AivisSpeech 用の `.aivmx` 形式に変換する REST API サーバーです。
 
